@@ -1,12 +1,19 @@
 # Changelog
 
 ## Unreleased (0.2.0 and CellBender 0.4.0-cu126; digests pinned after the first build)
+- 2026-12-04: the first 0.2.0 build failed: `fs` (via devtools -> usethis) is a P3M binary linking
+  `libuv.so.1`, which the image lacked. Adds `libuv1-dev`, and `libwebp-dev` (ragg) from P3M's system
+  requirements for Ubuntu 26.04. `install_packages.R` now checks every installed shared object for missing
+  system libraries (`ldd`) and tries to load every package before failing, so one build reports all problems.
+- 2026-12-04: CellBender image 0.4.0-cu126 pinned (sha256:5abb51d5...; `CB_FREEZE_MD5` matches
+  `containers/cellbender/pip_freeze.txt`). `gpu_check.sbatch` passed on an L40S (sh04-11n11, driver 550.163.01,
+  torch 2.13.0+cu126).
 - 2026-12-04: HPV image 0.2.0 adds the single-cell stack for `preprocess_10x_HPV` (same CRAN snapshot
   2026-11-06 / Bioconductor 3.23): Seurat 5, BPCells, ArchR 1.0.3 (GreenleafLab/ArchR@eda96f5, tag v1.0.3),
   chromVARmotifs (@38bed55), presto, scDblFinder, mclust, harmony, hdf5r, rhdf5, rtracklayer, Rsamtools,
   BSgenome.Hsapiens.UCSC.hg38, chromVAR, motifmatchr, ComplexHeatmap, devtools, testthat. BPCells and presto
   use the same commits as rna-flex-preprocess. New system libraries: HDF5, GLPK/GMP, GSL (DirichletMultinomial,
-  via chromVARmotifs) and libgit2 (gert, via devtools, which ArchR imports). R packages are installed with
+  via chromVARmotifs) and libgit2 (gert, via devtools, which ArchR imports), libuv (fs) and libwebp (ragg). R packages are installed with
   the conda environment off PATH (so source builds link system libraries). New `smoke_test_singlecell.R`
   (BPCells -> Seurat with `sample#barcode` cell names, scDblFinder incl. AMULET, mclust, ArchR Arrow file
   with a custom gene annotation on hg38).

@@ -41,8 +41,23 @@ for (p in names(github)) {
                        subdir = if (p == "BPCells") "r" else NULL, upgrade = "never")
 }
 
-# install.packages() only warns when a package fails, so load every one
-for (p in c(cran_pkgs, bioc_pkgs, names(github))) library(p, character.only = TRUE)
+# install.packages() only warns when a package fails, so check them all, and report every problem at once
+# (not just the first): system libraries that the installed packages' shared objects link but the image
+# lacks (P3M binaries are built against Ubuntu's libraries; base R's own tcltk, without Tcl/Tk in rocker,
+# is not checked), then packages that do not load
+so <- list.files(setdiff(.libPaths(), .Library), pattern = "\\.so$", recursive = TRUE, full.names = TRUE)
+no_lib <- unlist(lapply(so, function(f) {
+  x <- grep("not found", suppressWarnings(system2("ldd", f, stdout = TRUE, stderr = TRUE)), value = TRUE)
+  if (length(x)) paste0(f, ": ", trimws(x))
+}))
+no_load <- Filter(Negate(is.null), lapply(c(cran_pkgs, bioc_pkgs, names(github)), function(p) {
+  tryCatch({ library(p, character.only = TRUE); NULL }, error = function(e) paste0(p, ": ", conditionMessage(e)))
+}))
+if (length(no_lib) || length(no_load)) {
+  stop("system libraries not found (", length(no_lib), "):\n", paste(no_lib, collapse = "\n"),
+       "\npackages that do not load (", length(no_load), "):\n", paste(unlist(no_load), collapse = "\n"))
+}
+message(length(so), " shared objects link only available libraries; all packages load")
 stopifnot(packageVersion("Seurat") < "6", packageVersion("ArchR") == "1.0.3",
           capabilities("cairo"), BiocManager::version() == bioc_version)
 

@@ -22,13 +22,15 @@ ENV CRAN_SNAPSHOT=https://p3m.dev/cran/__linux__/resolute/2026-11-06 \
     CONDA_ENV=/opt/conda-env
 
 # System libraries for the R packages (Cairo, fonts, images, compression; HDF5 for BPCells/hdf5r/rhdf5;
-# GLPK/GMP for igraph; GSL for DirichletMultinomial (chromVARmotifs -> TFBSTools); libgit2 for gert
-# (devtools, which ArchR imports)) and Liberation fonts, which fontconfig substitutes for Arial/Helvetica
+# GLPK/GMP for igraph; GSL for DirichletMultinomial (chromVARmotifs -> TFBSTools); libgit2 for gert and
+# libuv for fs (both via devtools, which ArchR imports and attaches); libwebp for ragg) and Liberation fonts,
+# which fontconfig substitutes for Arial/Helvetica. P3M binaries link these: its list for a package is
+# https://p3m.dev/__api__/repos/cran/sysreqs?distribution=ubuntu&release=26.04&pkgname=<package>
 RUN apt-get update && apt-get install -y --no-install-recommends \
         pkg-config libcairo2-dev libxt-dev libfontconfig1-dev libfreetype-dev \
         libharfbuzz-dev libfribidi-dev libpng-dev libjpeg-dev libtiff-dev \
         libxml2-dev libcurl4-openssl-dev libssl-dev zlib1g-dev libbz2-dev liblzma-dev \
-        libhdf5-dev libglpk-dev libgmp-dev libgsl-dev libgit2-dev \
+        libhdf5-dev libglpk-dev libgmp-dev libgsl-dev libgit2-dev libuv1-dev libwebp-dev \
         fontconfig fonts-liberation bzip2 ca-certificates curl \
     && rm -rf /var/lib/apt/lists/* \
     && fc-match Arial | grep -q Liberation

@@ -13,8 +13,8 @@ HPV_SIF="$CONTAINER_DIR/hpv-project-env_0.1.0.sif"
 HPV_LOCK_MD5="aece18a38870cf624be36fddad5d922c"
 
 # CellBender 0.4.0 with torch for CUDA 12.6, built from containers/cellbender by GitHub Actions
-# (image version 0.4.0-cu126; see containers/cellbender/README.md). Empty until the first build is pinned.
-CB_IMAGE=""
+# (image version 0.4.0-cu126; see containers/cellbender/README.md)
+CB_IMAGE="ghcr.io/boberrey/hpv-project-cellbender@sha256:5abb51d56026d62ec31e5469137485e25c2df754eea2e3fbdc608d360babb1d6"
 CB_SIF="$CONTAINER_DIR/hpv-project-cellbender_0.4.0-cu126.sif"
 # md5 of the image's `pip freeze` (= containers/cellbender/pip_freeze.txt; printed by pull_image.sbatch)
 CB_FREEZE_MD5="a5afb808959f764480acb1026d2864c7"

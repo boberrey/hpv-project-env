@@ -43,16 +43,19 @@ Rsamtools::indexTabix("frags.tsv.gz", format = "bed")
 am <- scDblFinder::amulet("frags.tsv.gz")
 stopifnot(nrow(am) == 60, "p.value" %in% colnames(am))
 
-# ArchR: gene annotation from GRanges (as the pipeline builds it from a GTF), hg38 genome annotation. As in
-# the pipeline, the genes' seqlevels are all of the genome's chromosomes, also those without genes: ArchR indexes
-# per-chromosome lists of the annotation by the Arrow file's chromosomes (all of the genome's), and with a
-# chromosome missing, TSS counting fails ("Chromosome NA not in ArrowFile")
+# ArchR: gene annotation from GRanges (as the pipeline builds it from a GTF), hg38 genome annotation. ArchR
+# 1.0.3 under Bioconductor 3.23 needs a gene and TSS on every chromosome of the Arrow file (all of the genome's,
+# with or without fragments): it splits the annotation by chromosome with base R's split(), which keeps only
+# chromosomes in use, and indexes the result by the Arrow file's chromosomes ("Chromosome NA not in ArrowFile").
+# So the 20 toy genes near the fragments, plus one gene on each other chromosome, as in a real annotation.
 addArchRThreads(1)
 addArchRGenome("hg38")
 genomeAnno <- getArchRGenome(genomeAnnotation = TRUE)
 chroms <- setdiff(as.character(seqnames(genomeAnno$chromSizes)), "chrM")
-genes <- GRanges(tss$chr, IRanges(tss$pos, width = 2e4), strand = "+", gene_id = paste0("G", 1:20),
-                 symbol = paste0("Gene", 1:20), seqinfo = Seqinfo(chroms))
+others <- setdiff(chroms, unique(tss$chr))
+genes <- GRanges(c(tss$chr, others), IRanges(c(tss$pos, rep(1e6, length(others))), width = 2e4), strand = "+",
+                 seqinfo = Seqinfo(chroms))
+genes$gene_id <- paste0("G", seq_along(genes)); genes$symbol <- paste0("Gene", seq_along(genes))
 geneAnno <- createGeneAnnotation(genes = genes, exons = genes, TSS = resize(genes, 1, "start"))
 arrow <- createArrowFiles(inputFiles = c(S1 = "frags.tsv.gz"), sampleNames = "S1", outputNames = "S1",
                           geneAnnotation = geneAnno, genomeAnnotation = genomeAnno,

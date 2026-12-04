@@ -1,9 +1,13 @@
 # Changelog
 
 ## Unreleased (0.2.0 and CellBender 0.4.0-cu126; digests pinned after the first build)
-- 2026-12-04: the second 0.2.0 build installed every package but failed in the smoke test: ArchR counts TSS
-  per chromosome of the Arrow file (all of the genome's), and the toy gene annotation declared only chr1 and
-  chr2 ("Chromosome NA not in ArrowFile"). Its seqlevels are now all hg38 chromosomes, as in the pipeline.
+- 2026-12-04: the second and third 0.2.0 builds installed every package but failed in the smoke test, in
+  ArchR's TSS counting ("Chromosome NA not in ArrowFile"). ArchR 1.0.3 splits the gene annotation by chromosome
+  with base R's `split()` (it does not import S4Vectors'), which under Bioconductor 3.23 keeps only the
+  chromosomes in use, then indexes it by the Arrow file's chromosomes: all of the genome's, with or without
+  fragments. So ArchR needs a gene and TSS on every chromosome, as any real annotation has. The toy annotation
+  had genes on chr1 and chr2 only; declaring the other chromosomes (third build) was not enough. It now has
+  one gene on each other chromosome.
 - 2026-12-04: the first 0.2.0 build failed: `fs` (via devtools -> usethis) is a P3M binary linking
   `libuv.so.1`, which the image lacked. Adds `libuv1-dev`, and `libwebp-dev` (ragg) from P3M's system
   requirements for Ubuntu 26.04. `install_packages.R` now checks every installed shared object for missing

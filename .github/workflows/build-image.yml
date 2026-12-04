@@ -7,7 +7,7 @@ on:
   push:
     branches: [main]
     paths: ["containers/hpv/Dockerfile", "containers/hpv/environment.yml", "containers/hpv/install_packages.R",
-            "containers/hpv/smoke_test.sh", "containers/hpv/VERSION"]
+            "containers/hpv/smoke_test.sh", "containers/hpv/smoke_test_singlecell.R", "containers/hpv/VERSION"]
   workflow_dispatch:
 
 permissions:

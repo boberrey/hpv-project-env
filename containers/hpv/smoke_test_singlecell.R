@@ -1,0 +1,72 @@
+# Smoke test of the single-cell R stack (run by smoke_test.sh, in a temporary folder):
+# BPCells -> Seurat (with ArchR-style "sample#barcode" cell names), scDblFinder (RNA, and AMULET on a
+# fragment file), mclust, hdf5r, and ArchR on a synthetic fragment file: Arrow file with a custom gene
+# annotation on the hg38 genome (incl. ArchR's QC plots), project, TileMatrix; BPCells reads the same fragments.
+suppressPackageStartupMessages({
+  library(Matrix); library(BPCells); library(Seurat); library(scDblFinder); library(mclust)
+  library(GenomicRanges); library(ArchR); library(hdf5r)
+})
+set.seed(1)
+
+# BPCells on-disk matrix -> Seurat v5 object; cell names with '#' survive
+m <- Matrix::rsparsematrix(200, 50, 0.1, rand.x = function(n) as.numeric(rpois(n, 5) + 1))
+dimnames(m) <- list(paste0("g", 1:200), paste0("S1#", sprintf("BC%02d-1", 1:50)))
+BPCells::write_matrix_dir(m, "bp")
+obj <- Seurat::CreateSeuratObject(BPCells::open_matrix_dir("bp"))
+stopifnot(ncol(obj) == 50, sum(obj$nCount_RNA) == sum(m), identical(colnames(obj), colnames(m)),
+          identical(colnames(subset(obj, cells = colnames(m)[1:5])), colnames(m)[1:5]))
+
+# hdf5r round trip
+h <- hdf5r::H5File$new("t.h5", mode = "w"); h[["x"]] <- 1:10; h$close_all()
+h <- hdf5r::H5File$new("t.h5", mode = "r"); stopifnot(identical(h[["x"]][], 1:10)); h$close_all()
+
+# scDblFinder (RNA) on simulated data with doublets; mclust on two populations
+sce <- scDblFinder::scDblFinder(scDblFinder::mockDoubletSCE(), BPPARAM = BiocParallel::SerialParam())
+stopifnot(all(c("scDblFinder.score", "scDblFinder.class") %in% names(SummarizedExperiment::colData(sce))))
+x <- rbind(matrix(rnorm(400, 0), ncol = 2), matrix(rnorm(400, 5), ncol = 2))
+stopifnot(mclust::Mclust(x, G = 2, modelNames = "VVV", verbose = FALSE)$G == 2)
+
+# Synthetic fragments: 60 cells on chr1/chr2, 40% of fragments at the TSS of 20 toy genes
+tss <- data.frame(chr = rep(c("chr1", "chr2"), each = 10), pos = rep(1e6 + (1:10) * 5e4, 2))
+frag <- do.call(rbind, lapply(1:60, function(i) {
+  n <- 3000; at_tss <- runif(n) < 0.4; g <- sample(nrow(tss), n, replace = TRUE)
+  chr <- ifelse(at_tss, tss$chr[g], sample(c("chr1", "chr2"), n, replace = TRUE))
+  start <- ifelse(at_tss, tss$pos[g] + round(rnorm(n, 0, 40)), round(runif(n, 1e6, 2e6)))
+  data.frame(chr, start, end = start + sample(60:400, n, replace = TRUE), bc = sprintf("BC%02d-1", i), n = 1)
+}))
+frag <- unique(frag[order(frag$chr, frag$start, frag$end, frag$bc), ])
+write.table(frag, "frags.tsv", sep = "\t", quote = FALSE, row.names = FALSE, col.names = FALSE)
+Rsamtools::bgzip("frags.tsv", "frags.tsv.gz")
+Rsamtools::indexTabix("frags.tsv.gz", format = "bed")
+
+# AMULET on the fragment file
+am <- scDblFinder::amulet("frags.tsv.gz")
+stopifnot(nrow(am) == 60, "p.value" %in% colnames(am))
+
+# ArchR: gene annotation from GRanges (as the pipeline builds it from a GTF), hg38 genome annotation
+addArchRThreads(1)
+genes <- GRanges(tss$chr, IRanges(tss$pos, width = 2e4), strand = "+", gene_id = paste0("G", 1:20), symbol = paste0("Gene", 1:20))
+geneAnno <- createGeneAnnotation(genes = genes, exons = genes, TSS = resize(genes, 1, "start"))
+addArchRGenome("hg38")
+genomeAnno <- getArchRGenome(genomeAnnotation = TRUE)
+arrow <- createArrowFiles(inputFiles = c(S1 = "frags.tsv.gz"), sampleNames = "S1", outputNames = "S1",
+                          geneAnnotation = geneAnno, genomeAnnotation = genomeAnno,
+                          minTSS = 0, minFrags = 100, maxFrags = 1e7, excludeChr = "chrM",
+                          addTileMat = FALSE, addGeneScoreMat = FALSE, threads = 1, force = TRUE,
+                          QCDir = "QualityControl", logFile = "archr.log")
+stopifnot(file.exists("S1.arrow"), length(list.files("QualityControl", recursive = TRUE, pattern = "pdf$")) > 0)
+proj <- ArchRProject(ArrowFiles = arrow, outputDirectory = "proj", copyArrows = FALSE,
+                     geneAnnotation = geneAnno, genomeAnnotation = genomeAnno, showLogo = FALSE)
+cd <- getCellColData(proj)
+stopifnot(nrow(cd) == 60, all(startsWith(rownames(cd), "S1#BC")), median(cd$TSSEnrichment) > 5)
+proj <- addTileMatrix(proj, tileSize = 500, force = TRUE)
+tm <- getMatrixFromProject(proj, "TileMatrix", binarize = TRUE)
+stopifnot(ncol(tm) == 60)
+
+# BPCells reads the fragment file (every fragment, per chromosome)
+bf <- BPCells::open_fragments_10x("frags.tsv.gz")
+stopifnot(sum(BPCells::nucleosome_counts(bf)$nFrags) == nrow(frag),
+          sum(BPCells::nucleosome_counts(BPCells::select_chromosomes(bf, "chr2"))$nFrags) == sum(frag$chr == "chr2"))
+
+cat("single-cell smoke test OK: Seurat", as.character(packageVersion("Seurat")), "BPCells",
+    as.character(packageVersion("BPCells")), "ArchR", as.character(packageVersion("ArchR")), "\n")

@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased (0.2.0 and CellBender 0.4.0-cu126; digests pinned after the first build)
+- 2026-12-04: the second 0.2.0 build installed every package but failed in the smoke test: ArchR counts TSS
+  per chromosome of the Arrow file (all of the genome's), and the toy gene annotation declared only chr1 and
+  chr2 ("Chromosome NA not in ArrowFile"). Its seqlevels are now all hg38 chromosomes, as in the pipeline.
 - 2026-12-04: the first 0.2.0 build failed: `fs` (via devtools -> usethis) is a P3M binary linking
   `libuv.so.1`, which the image lacked. Adds `libuv1-dev`, and `libwebp-dev` (ragg) from P3M's system
   requirements for Ubuntu 26.04. `install_packages.R` now checks every installed shared object for missing

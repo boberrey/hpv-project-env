@@ -43,12 +43,17 @@ Rsamtools::indexTabix("frags.tsv.gz", format = "bed")
 am <- scDblFinder::amulet("frags.tsv.gz")
 stopifnot(nrow(am) == 60, "p.value" %in% colnames(am))
 
-# ArchR: gene annotation from GRanges (as the pipeline builds it from a GTF), hg38 genome annotation
+# ArchR: gene annotation from GRanges (as the pipeline builds it from a GTF), hg38 genome annotation. As in
+# the pipeline, the genes' seqlevels are all of the genome's chromosomes, also those without genes: ArchR indexes
+# per-chromosome lists of the annotation by the Arrow file's chromosomes (all of the genome's), and with a
+# chromosome missing, TSS counting fails ("Chromosome NA not in ArrowFile")
 addArchRThreads(1)
-genes <- GRanges(tss$chr, IRanges(tss$pos, width = 2e4), strand = "+", gene_id = paste0("G", 1:20), symbol = paste0("Gene", 1:20))
-geneAnno <- createGeneAnnotation(genes = genes, exons = genes, TSS = resize(genes, 1, "start"))
 addArchRGenome("hg38")
 genomeAnno <- getArchRGenome(genomeAnnotation = TRUE)
+chroms <- setdiff(as.character(seqnames(genomeAnno$chromSizes)), "chrM")
+genes <- GRanges(tss$chr, IRanges(tss$pos, width = 2e4), strand = "+", gene_id = paste0("G", 1:20),
+                 symbol = paste0("Gene", 1:20), seqinfo = Seqinfo(chroms))
+geneAnno <- createGeneAnnotation(genes = genes, exons = genes, TSS = resize(genes, 1, "start"))
 arrow <- createArrowFiles(inputFiles = c(S1 = "frags.tsv.gz"), sampleNames = "S1", outputNames = "S1",
                           geneAnnotation = geneAnno, genomeAnnotation = genomeAnno,
                           minTSS = 0, minFrags = 100, maxFrags = 1e7, excludeChr = "chrM",

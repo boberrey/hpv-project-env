@@ -6,11 +6,12 @@
 # On another HPC, change this line only.
 CONTAINER_DIR="$GROUP_HOME/containers/hpv-project"
 
-# Built from containers/hpv by GitHub Actions (image version 0.1.0)
-HPV_IMAGE="ghcr.io/boberrey/hpv-project-env@sha256:89b4eb972825554c1a079f828ab8848cdd2b975363308b6ec81da4762859472a"
-HPV_SIF="$CONTAINER_DIR/hpv-project-env_0.1.0.sif"
+# Built from containers/hpv by GitHub Actions (image version 0.2.0; 0.1.0 was
+# sha256:89b4eb972825554c1a079f828ab8848cdd2b975363308b6ec81da4762859472a, see CHANGELOG.md)
+HPV_IMAGE="ghcr.io/boberrey/hpv-project-env@sha256:01c5aa7dcdedf8b94cdcb400f63a14b47c508bc8f690f3bc2c7a94fa6ec2c44d"
+HPV_SIF="$CONTAINER_DIR/hpv-project-env_0.2.0.sif"
 # md5 of the image's r_packages.lock.tsv followed by conda.lock (printed by pull_image.sbatch)
-HPV_LOCK_MD5="aece18a38870cf624be36fddad5d922c"
+HPV_LOCK_MD5="f8df8b105cb76c943aca0e1aa63bff22"
 
 # CellBender 0.4.0 with torch for CUDA 12.6, built from containers/cellbender by GitHub Actions
 # (image version 0.4.0-cu126; see containers/cellbender/README.md)

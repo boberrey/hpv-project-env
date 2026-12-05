@@ -1,6 +1,15 @@
 # Changelog
 
-## Unreleased (0.2.0 and CellBender 0.4.0-cu126; digests pinned after the first build)
+## 0.2.0 and CellBender 0.4.0-cu126 (2026-12-04)
+- HPV image 0.2.0: digest sha256:01c5aa7dcdedf8b94cdcb400f63a14b47c508bc8f690f3bc2c7a94fa6ec2c44d (fourth build,
+  commit 3bfdea1); lockfiles `containers/hpv/r_packages.lock.tsv` (310 R packages) and `containers/hpv/conda.lock`
+  (HPV_LOCK_MD5 f8df8b105cb76c943aca0e1aa63bff22). Pulled and smoke-tested on Sherlock (sh03-06n37): Seurat 5.6.0,
+  BPCells 0.3.1, ArchR 1.0.3, scDblFinder 1.26.9, ggplot2 4.0.3.
+- conda.lock differs from 0.1.0's although `environment.yml` did not change: the environment is solved anew at
+  each build, and 17 dependencies moved (e.g. icu 78.3 -> 79.1, krb5 1.22.2 -> 1.22.3, liblzma 5.8.3 -> 5.8.5,
+  pip, packaging; new builds of pandas, biopython, zlib). The pinned tools (bowtie2, minimap2, samtools/htslib,
+  pysam, numpy, pandas, BLAST+, ...) kept their versions. 0.1.0 users (align_10x_HPV, determine_HPV_type) are
+  unaffected: they pin 0.1.0's digest.
 - 2026-12-04: the second and third 0.2.0 builds installed every package but failed in the smoke test, in
   ArchR's TSS counting ("Chromosome NA not in ArrowFile"). ArchR 1.0.3 splits the gene annotation by chromosome
   with base R's `split()` (it does not import S4Vectors'), which under Bioconductor 3.23 keeps only the

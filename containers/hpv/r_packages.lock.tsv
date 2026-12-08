@@ -29,6 +29,7 @@ brew	1.0-10	https://p3m.dev/cran/__linux__/resolute/2026-11-06
 brio	1.1.5	https://p3m.dev/cran/__linux__/resolute/2026-11-06
 BSgenome	1.80.0	https://p3m.dev/bioconductor/__linux__/resolute/2026-11-06 (Bioconductor 3.23)
 BSgenome.Hsapiens.UCSC.hg38	1.4.5	https://p3m.dev/bioconductor/__linux__/resolute/2026-11-06 (Bioconductor 3.23)
+BSgenomeForge	1.12.0	https://p3m.dev/bioconductor/__linux__/resolute/2026-11-06 (Bioconductor 3.23)
 bslib	0.12.0	https://p3m.dev/cran/__linux__/resolute/2026-11-06
 cachem	1.1.0	https://p3m.dev/cran/__linux__/resolute/2026-11-06
 Cairo	1.7-0	https://p3m.dev/cran/__linux__/resolute/2026-11-06

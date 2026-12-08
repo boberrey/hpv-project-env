@@ -1,6 +1,16 @@
 # Changelog
 
-## 0.3.0 (in progress, 2026-12-07)
+## 0.3.0 (2026-12-07)
+- HPV image 0.3.0: digest sha256:823a791aee8ff85fc927cf3ea72ba1e124c86c9e8ca604e860e245ba103cae16 (commit f401664);
+  lockfiles: `r_packages.lock.tsv` 311 R packages (310 of 0.2.0, unchanged, + BSgenomeForge 1.12.0), `conda.lock`
+  168 packages (0.2.0's 123, none removed, + MACS3 3.1.0 and its 44 dependencies: anndata, scikit-learn,
+  hmmlearn, zarr, h5py/hdf5, ...; new builds of scipy 1.18.1, libnghttp2 1.71.0 and libunistring 0.9.10 at the
+  same versions); HPV_LOCK_MD5 5c43fa0e8c069c8fff2a983e536d52ab. Smoke tests passed on Sherlock (sh03-06n37):
+  MACS3 toy peak, toy BSgenome forged/installed/read by ArchR, Seurat 5.6.0, BPCells 0.3.1, ArchR 1.0.3.
+- The first `pull_image.sbatch` (job 55117604, node sh02-16n11) failed while building the SIF: `mksquashfs`
+  crashed (exit status 139, segfault) after the download; memory peaked at 9.2 of 16 GB, not an out-of-memory
+  kill. The same script then ran cleanly in an interactive allocation on sh03-06n37 (3 TB free local scratch).
+  If it recurs, note the node and tell Sherlock support (user's call).
 - HPV image 0.3.0 adds MACS3 3.1.0 (bioconda) and BSgenomeForge (Bioconductor 3.23 snapshot: 1.12.0), for peak
   calling, motif enrichment and footprinting on the HPV genomes in ArchR (requested by the user via
   align_10x_HPV). ArchR needs MACS2 for `addReproduciblePeakSet()` with any genome and image 0.2.0 had none;

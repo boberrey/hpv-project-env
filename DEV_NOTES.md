@@ -4,7 +4,7 @@ Planned work for this repo. README.md documents the images; CHANGELOG.md has wha
 read `/etc/agents/AGENTS.md` (and the topic files it names) at the start of every session and after resuming
 from a summary.
 
-## In progress: image 0.3.0 with MACS3 and BSgenomeForge, for HPV in ArchR (requested 2026-12-07)
+## Image 0.3.0 (done 2026-12-07): MACS3 and BSgenomeForge, for HPV in ArchR (requested 2026-12-07)
 The user wants peak calling on the HPV genome(s), then motif enrichment and footprinting, in ArchR. ArchR loads
 the genome sequence through an installed BSgenome package: `createGenomeAnnotation()` keeps only `bsg@pkgname`.
 The sequence is read by `addPeakSet()` / `addReproduciblePeakSet()` (peak GC content), `addMotifAnnotations()`
@@ -16,9 +16,10 @@ and `getFootprints()`. Gene scores, tiles, coverages and tracks need only chromo
   (the preprocess_10x_HPV agent had finished).
 - **This repo** (commit "Image 0.3.0 ..."): `environment.yml` + `macs3=3.1.0`, `install_packages.R` +
   BSgenomeForge, smoke tests, VERSION 0.3.0, README, CHANGELOG. MACS3, not MACS2: see CHANGELOG.
-- **Next:** the user pushes (that starts the GitHub Actions build); put the digest and
-  `hpv-project-env_0.3.0.sif` in `config.sh`, delete the two lockfiles, `sbatch containers/pull_image.sbatch`,
-  set `HPV_LOCK_MD5`, commit (README "Extending the image"). Then align_10x_HPV pins 0.3.0 and forges the
-  BSgenome (its DEV_NOTES, "Phase B"). preprocess_10x_HPV moves to 0.3.0 when it needs MACS3.
+- **Done (2026-12-07):** pushed, built (digest sha256:823a791a...cae16), pulled to `CONTAINER_DIR`, lockfiles
+  and `HPV_LOCK_MD5` committed (CHANGELOG 0.3.0; the first pull's `mksquashfs` segfault on sh02-16n11 is
+  noted there). 0.1.0 and 0.2.0 stay in `CONTAINER_DIR` for the repos that pin them.
+- **Next:** align_10x_HPV pins 0.3.0 after its v2 cohort run and forges the BSgenome (its DEV_NOTES, "Phase
+  B"). preprocess_10x_HPV moves to 0.3.0 when it needs MACS3 or the BSgenome.
 - align_10x_HPV's DEV_NOTES ("Phase B") has ArchR 1.0.3's traps for a custom genome (chromSizes, blacklist,
   `genomeSize`, MACS settings).

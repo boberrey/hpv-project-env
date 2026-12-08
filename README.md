@@ -4,8 +4,8 @@ The Apptainer images for the analyses of the HPV multiome project, at pinned ver
 same way as the rna-flex-preprocess images (GitHub Actions → GitHub Container Registry, pulled by digest,
 package lists checked before use).
 
-**HPV project image (`hpv-project-env`), version 0.3.0** (definition in `containers/hpv/`; `config.sh` pins
-0.2.0 until 0.3.0 is built and pulled): R, Python and command-line genomics tools. 0.1.0 had what HPV typing
+**HPV project image (`hpv-project-env`), version 0.3.0** (definition in `containers/hpv/`, pinned in
+`config.sh`): R, Python and command-line genomics tools. 0.1.0 had what HPV typing
 (`determine_HPV_type`) needs; 0.2.0 adds the single-cell stack for `preprocess_10x_HPV` (Seurat, BPCells,
 ArchR, scDblFinder); 0.3.0 adds MACS3 and BSgenomeForge, for peak calling, motifs and footprints on the HPV
 genomes in ArchR (align_10x_HPV forges a BSgenome of each reference, hg38 + its HPV contigs, and installs it

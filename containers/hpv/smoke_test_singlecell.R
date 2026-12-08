@@ -1,7 +1,9 @@
 # Smoke test of the single-cell R stack (run by smoke_test.sh, in a temporary folder):
 # BPCells -> Seurat (with ArchR-style "sample#barcode" cell names), scDblFinder (RNA, and AMULET on a
 # fragment file), mclust, hdf5r, and ArchR on a synthetic fragment file: Arrow file with a custom gene
-# annotation on the hg38 genome (incl. ArchR's QC plots), project, TileMatrix; BPCells reads the same fragments.
+# annotation on the hg38 genome (incl. ArchR's QC plots), project, TileMatrix; BPCells reads the same fragments;
+# BSgenomeForge (0.3.0): a toy BSgenome forged from a 2bit file, installed into a library outside the image, read
+# back, and accepted by ArchR's createGenomeAnnotation(); ArchR accepts macs3 as its MACS2 path.
 suppressPackageStartupMessages({
   library(Matrix); library(BPCells); library(Seurat); library(scDblFinder); library(mclust)
   library(GenomicRanges); library(ArchR); library(hdf5r)
@@ -75,6 +77,28 @@ stopifnot(ncol(tm) == 60)
 bf <- BPCells::open_fragments_10x("frags.tsv.gz")
 stopifnot(sum(BPCells::nucleosome_counts(bf)$nFrags) == nrow(frag),
           sum(BPCells::nucleosome_counts(BPCells::select_chromosomes(bf, "chr2"))$nFrags) == sum(frag$chr == "chr2"))
+
+# BSgenomeForge (0.3.0): a 2bit file -> BSgenome data package, installed from its folder into a library outside
+# the image (as align_10x_HPV does next to each reference; a folder needs no tar, which the image's Ubuntu tar
+# cannot extract on Sherlock's 3.10 kernel). ArchR reads the genome through the package name.
+dna <- Biostrings::DNAStringSet(c(chrA = paste(sample(c("A", "C", "G", "T"), 5e4, TRUE), collapse = ""),
+                                 virusX = paste(sample(c("A", "C", "G", "T"), 8000, TRUE), collapse = "")))
+rtracklayer::export.2bit(dna, "toy.2bit")
+pkgdir <- suppressMessages(BSgenomeForge::forgeBSgenomeDataPkgFromTwobitFile(
+  "toy.2bit", organism = "Homo sapiens", provider = "smoketest", genome = "toy1",
+  pkg_maintainer = "smoke test <noreply@example.org>", circ_seqs = character(0), destdir = "."))
+dir.create("bsg_lib")
+stopifnot(system2(file.path(R.home("bin"), "R"), c("CMD", "INSTALL", "--library=bsg_lib", pkgdir),
+                  stdout = FALSE, stderr = FALSE) == 0)
+.libPaths(c(normalizePath("bsg_lib"), .libPaths()))
+pkg <- "BSgenome.Hsapiens.smoketest.toy1"
+bsg <- getExportedValue(pkg, pkg)
+stopifnot(identical(as.integer(GenomeInfoDb::seqlengths(bsg)), c(50000L, 8000L)),
+          identical(as.character(Biostrings::getSeq(bsg, "virusX")), as.character(dna[["virusX"]])))
+ga <- createGenomeAnnotation(genome = pkg, chromSizes = GRanges(c("chrA", "virusX"), IRanges(1, c(5e4, 8000))),
+                             blacklist = GRanges())
+stopifnot(ga$genome == pkg, length(ga$chromSizes) == 2)
+ArchR:::.checkMacs2Options("macs3")  # stops unless `macs3 callpeak` has --shift
 
 cat("single-cell smoke test OK: Seurat", as.character(packageVersion("Seurat")), "BPCells",
     as.character(packageVersion("BPCells")), "ArchR", as.character(packageVersion("ArchR")), "\n")

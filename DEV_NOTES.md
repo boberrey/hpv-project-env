@@ -4,25 +4,21 @@ Planned work for this repo. README.md documents the images; CHANGELOG.md has wha
 read `/etc/agents/AGENTS.md` (and the topic files it names) at the start of every session and after resuming
 from a summary.
 
-## Planned: image 0.3.0 with BSgenomeForge and MACS2, for HPV in ArchR (requested 2026-12-07)
-Not started here. The user wants peak calling on the HPV genome(s), then motif enrichment and footprinting, in
-ArchR. ArchR loads the genome sequence through an installed BSgenome package: `createGenomeAnnotation()` keeps
-only `bsg@pkgname`. The sequence is read by `addPeakSet()` / `addReproduciblePeakSet()` (peak GC content),
-`addMotifAnnotations()` and `getFootprints()`. Gene scores, tiles, coverages and tracks need only chromosome
-sizes.
+## In progress: image 0.3.0 with MACS3 and BSgenomeForge, for HPV in ArchR (requested 2026-12-07)
+The user wants peak calling on the HPV genome(s), then motif enrichment and footprinting, in ArchR. ArchR loads
+the genome sequence through an installed BSgenome package: `createGenomeAnnotation()` keeps only `bsg@pkgname`.
+The sequence is read by `addPeakSet()` / `addReproduciblePeakSet()` (peak GC content), `addMotifAnnotations()`
+and `getFootprints()`. Gene scores, tiles, coverages and tracks need only chromosome sizes.
 
 - **Decided (user, 2026-12-07, in align_10x_HPV's session):** the BSgenome is forged per reference by
   align_10x_HPV, from `<reference>/fasta/genome.fa`, and installed next to the reference on Oak
-  (`<ref>/bsgenome/library`), not in the image. This answers the earlier open question (image vs Oak).
-- **What this repo provides** (align_10x_HPV's "Phase B"): image 0.3.0 with
-  - BSgenomeForge (Bioconductor; add it to `bioc_pkgs`, README "Extending the image"). Image 0.2.0 has BSgenome
-    1.80.0, whose `forgeBSgenomeDataPkg()` now calls BSgenomeForge, which is not installed;
-  - MACS2 (bioconda): ArchR's `addReproduciblePeakSet()` needs it for any genome, and image 0.2.0 has none.
-- **Order:**
-  1. align_10x_HPV v0.2.0 (in progress): HPV contigs rotated to start at L2, so that the URR is not cut at
-     PaVE position 1; reference `GRCh38-2024-A_HPV2_v2`; the cohort re-aligned.
-  2. This repo: image 0.3.0. Then align_10x_HPV pins it, forges the BSgenome and smoke-tests ArchR.
-  3. preprocess_10x_HPV: HPV read into the Arrow files once; QC and the first clustering stay human-only
-     (`excludeChr`); the reference's `hpv_build/viral_orfs.gtf` for the HPV gene annotation.
-- align_10x_HPV's DEV_NOTES ("Phase B") has the details, including ArchR 1.0.3's traps for a custom genome
-  (chromSizes, blacklist, `genomeSize`, MACS2 settings).
+  (`<ref>/bsgenome/library`), not in the image. The user gave the go for the image change on 2026-12-07
+  (the preprocess_10x_HPV agent had finished).
+- **This repo** (commit "Image 0.3.0 ..."): `environment.yml` + `macs3=3.1.0`, `install_packages.R` +
+  BSgenomeForge, smoke tests, VERSION 0.3.0, README, CHANGELOG. MACS3, not MACS2: see CHANGELOG.
+- **Next:** the user pushes (that starts the GitHub Actions build); put the digest and
+  `hpv-project-env_0.3.0.sif` in `config.sh`, delete the two lockfiles, `sbatch containers/pull_image.sbatch`,
+  set `HPV_LOCK_MD5`, commit (README "Extending the image"). Then align_10x_HPV pins 0.3.0 and forges the
+  BSgenome (its DEV_NOTES, "Phase B"). preprocess_10x_HPV moves to 0.3.0 when it needs MACS3.
+- align_10x_HPV's DEV_NOTES ("Phase B") has ArchR 1.0.3's traps for a custom genome (chromSizes, blacklist,
+  `genomeSize`, MACS settings).

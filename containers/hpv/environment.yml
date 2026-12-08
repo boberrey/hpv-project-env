@@ -23,3 +23,6 @@ dependencies:
   - blast=2.17.0
   # Public data (SRA)
   - sra-tools=3.4.1
+  # Peak calling (0.3.0): MACS3, for ArchR's addReproduciblePeakSet(pathToMacs2 = "macs3"). Not macs2:
+  # bioconda's macs2 2.2.9.1 has no Python 3.12 build, and depends on r-base (a second R, first on PATH)
+  - macs3=3.1.0

@@ -26,9 +26,11 @@ install.packages(cran_pkgs)
 # Bioconductor (0.2.0): doublets (scDblFinder, SingleCellExperiment); genomic ranges and files
 # (GenomicRanges; rtracklayer reads the GTF; Rsamtools reads tabix files); the hg38 genome for ArchR;
 # the rest of ArchR's Bioconductor imports (chromVAR, motifmatchr, ComplexHeatmap, sparseMatrixStats, rhdf5)
+# (0.3.0) BSgenomeForge: BSgenome data packages forged from a FASTA/2bit (align_10x_HPV: hg38 + the HPV
+# contigs of each reference, installed next to the reference, not in the image)
 bioc_pkgs <- c("scDblFinder", "SingleCellExperiment", "GenomicRanges", "rtracklayer", "Rsamtools",
                "rhdf5", "BSgenome.Hsapiens.UCSC.hg38", "chromVAR", "motifmatchr", "ComplexHeatmap",
-               "sparseMatrixStats")
+               "sparseMatrixStats", "BSgenomeForge")
 # Pin the Bioconductor version first (installs BiocVersion): P3M does not snapshot Bioconductor's
 # config.yaml, so once a newer release is out, BiocManager would treat bioc_version as a downgrade and stop
 BiocManager::install(version = bioc_version, update = FALSE, ask = FALSE)

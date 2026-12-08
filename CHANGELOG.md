@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.3.0 (in progress, 2026-12-07)
+- HPV image 0.3.0 adds MACS3 3.1.0 (bioconda) and BSgenomeForge (Bioconductor 3.23 snapshot: 1.12.0), for peak
+  calling, motif enrichment and footprinting on the HPV genomes in ArchR (requested by the user via
+  align_10x_HPV). ArchR needs MACS2 for `addReproduciblePeakSet()` with any genome and image 0.2.0 had none;
+  BSgenome 1.80's `forgeBSgenomeDataPkg()` delegates to BSgenomeForge.
+- MACS3 instead of MACS2: bioconda's macs2 2.2.9.1 has no Python 3.12 build and depends on `r-base` (a conda R
+  first on PATH would hide rocker's R and its packages). MACS3 3.1.0 has neither problem; ArchR 1.0.3 accepts
+  it as `pathToMacs2 = "macs3"` (its `.checkMacs2Options()` passes). Dry-run solve before the build: the
+  pinned versions are unchanged; MACS3 adds anndata, hmmlearn, scikit-learn and their dependencies, and no R
+  package.
+- Smoke test: MACS3 calls a toy peak with ArchR's `callpeak` arguments; a toy BSgenome is forged from a 2bit
+  file, installed from its folder into a library outside the image (no tar), read back, and accepted by
+  ArchR's `createGenomeAnnotation()`. Both parts were run on Sherlock before the push (image 0.2.0 + a
+  throwaway MACS3 environment and BSgenomeForge 1.12.0 in job-local scratch).
+
 ## 0.2.0 and CellBender 0.4.0-cu126 (2026-12-04)
 - HPV image 0.2.0: digest sha256:01c5aa7dcdedf8b94cdcb400f63a14b47c508bc8f690f3bc2c7a94fa6ec2c44d (fourth build,
   commit 3bfdea1); lockfiles `containers/hpv/r_packages.lock.tsv` (310 R packages) and `containers/hpv/conda.lock`
